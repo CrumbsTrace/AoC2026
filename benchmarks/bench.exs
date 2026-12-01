@@ -12,9 +12,7 @@ Benchee.run(
     # "Day10" => fn -> Aoc2026.Day10.run("inputs/day10.txt") end,
     # "Day11" => fn -> Aoc2026.Day11.run("inputs/day11.txt") end,
     # "Day12" => fn -> Aoc2026.Day12.run("inputs/day12.txt") end,
-  },
-  warmup: 2,
-  time: 3
+  }
 )
 
 # Benchee.run(
