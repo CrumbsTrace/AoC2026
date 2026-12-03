@@ -1,7 +1,7 @@
 Benchee.run(
   %{
-    "Day01" => fn -> Aoc2026.Day01.run("inputs/day01.txt") end,
-    # "Day02" => fn -> Aoc2026.Day02.run("inputs/day02.txt") end,
+    # "Day01" => fn -> Aoc2026.Day01.run("inputs/day01.txt") end,
+    "Day02" => fn -> Aoc2026.Day02.run("inputs/day02.txt") end,
     # "Day03" => fn -> Aoc2026.Day03.run("inputs/day03.txt") end,
     # "Day04" => fn -> Aoc2026.Day04.run("inputs/day04.txt") end,
     # "Day05" => fn -> Aoc2026.Day05.run("inputs/day05.txt") end,
