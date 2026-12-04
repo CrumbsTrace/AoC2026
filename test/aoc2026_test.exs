@@ -4,7 +4,7 @@ defmodule Aoc2026Test do
   doctest Aoc2026.Day01
   doctest Aoc2026.Day02
   doctest Aoc2026.Day03
-  # doctest Aoc2026.Day04
+  doctest Aoc2026.Day04
   # doctest Aoc2026.Day05
   # doctest Aoc2026.Day06
   # doctest Aoc2026.Day07

@@ -11,7 +11,7 @@ defmodule Helpers do
     |> Enum.map(&String.to_integer/1)
   end
 
-  def read_lines(file, :charlist) do
+  def read_lines(file, :charlists) do
     file
     |> read_lines(:string)
     |> Enum.map(&to_charlist/1)
@@ -29,7 +29,7 @@ defmodule Helpers do
 
   def get_coords(file, clause) do
     file
-    |> read_lines(:charlist)
+    |> read_lines(:charlists)
     |> Enum.with_index()
     |> Enum.flat_map(fn {line, y} ->
       line
