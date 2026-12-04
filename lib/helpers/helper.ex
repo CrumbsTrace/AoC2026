@@ -37,7 +37,6 @@ defmodule Helpers do
       |> Enum.filter(fn {c, _} -> clause.(c) end)
       |> Enum.map(fn {_, x} -> {x, y} end)
     end)
-    |> MapSet.new()
   end
 end
 
