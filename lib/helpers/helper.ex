@@ -38,6 +38,17 @@ defmodule Helpers do
       |> Enum.map(fn {_, x} -> {x, y} end)
     end)
   end
+
+  def get_coord_lookup(lines) do
+    lines
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {line, y} ->
+      line
+      |> Enum.with_index()
+      |> Enum.map(fn {v, x} -> {v, {x, y}} end)
+    end)
+    |> Map.new()
+  end
 end
 
 defmodule Pair do
