@@ -11,6 +11,7 @@ defmodule Aoc2026.Day07 do
         String.split(line, [" ", ",", "+", "is", "from", "and"], trim: true)
       end)
       |> Enum.flat_map(&expand_instructions/1)
+      |> consolidate()
 
     known =
       instructions
