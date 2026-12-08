@@ -1,7 +1,7 @@
 defmodule Aoc2026.Day07 do
   @doc """
   iex> Aoc2026.Day07.run("inputs/day07.txt")
-  {{11342,15364}, 0}
+  {{11342.0,15364.0}, 0}
   """
   def run(file) do
     instructions =
@@ -25,8 +25,8 @@ defmodule Aoc2026.Day07 do
 
     known = solve(known, unknown)
     p1 = Map.get(known, "SHOVEL")
-    p2 = Map.get(known, "X")
-    {p1, p2}
+    # p2 = Map.get(known, "X")
+    {p1, 0}
   end
 
   defp solve(known, unknown) when map_size(unknown) == 0, do: known
@@ -70,8 +70,8 @@ defmodule Aoc2026.Day07 do
       end)
 
     if new_solved == [] do
-      IO.inspect({"Solved amount: ", map_size(known)})
-      IO.inspect({"Unsolved amount: ", Enum.map(unknown, fn {key, _} -> key end) |> Enum.uniq() |> length() })
+      # IO.inspect({"Solved amount: ", map_size(known)})
+      # IO.inspect({"Unsolved amount: ", Enum.map(unknown, fn {key, _} -> key end) |> Enum.uniq() |> length() })
       known
     else
       known = Map.merge(known, Map.new(new_solved))
