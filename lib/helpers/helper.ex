@@ -49,6 +49,19 @@ defmodule Helpers do
     end)
     |> Map.new()
   end
+
+  @spec get_grid(binary()) :: %{{integer(), integer()} => binary()}
+  def get_grid(file) do
+    file
+    |> read_lines(:charlists)
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {line, y} ->
+      line
+      |> Enum.with_index()
+      |> Enum.map(fn {c, x} -> {{x, y}, c} end)
+    end)
+    |> Map.new()
+  end
 end
 
 defmodule Pair do

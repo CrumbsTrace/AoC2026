@@ -9,7 +9,7 @@ defmodule Aoc2026Test do
   doctest Aoc2026.Day06
   doctest Aoc2026.Day07
   doctest Aoc2026.Day08
-  # doctest Aoc2026.Day09
+  doctest Aoc2026.Day09
   # doctest Aoc2026.Day10
   # doctest Aoc2026.Day11
   # doctest Aoc2026.Day12
