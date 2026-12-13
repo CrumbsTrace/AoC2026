@@ -1,7 +1,7 @@
 defmodule Aoc2026.Day09 do
   @doc """
   iex> Aoc2026.Day09.run("inputs/day09.txt")
-  {7948364570, 0}
+  {7948364570, 8651487363}
   """
   def run(file) do
     grid = Helpers.get_grid(file)
@@ -14,10 +14,9 @@ defmodule Aoc2026.Day09 do
         acc -> acc + 1
       end
 
-    IO.inspect({"Unknown count:", unknown_count})
     grid = finish(grid, 0, unknown_count)
     p2 = get_time(grid)
-    draw(grid)
+    # draw(grid)
 
     {p1, p2}
   end
@@ -25,8 +24,9 @@ defmodule Aoc2026.Day09 do
   defp finish(grid, depth, unknown_count, next \\ nil) do
     next =
       if next == nil do
+        # Resolve from top left
         option =
-          Enum.find(grid, fn {{x, y}, c} ->
+          Enum.find(Enum.sort_by(grid, fn {{x, y}, _} -> x + y end), fn {{x, y}, c} ->
             if c != ?. do
               nil
             else
@@ -55,48 +55,42 @@ defmodule Aoc2026.Day09 do
       grid
     else
       {x, y} = next
-      up_c = Map.get(grid, {x, y - 1}, ?#)
-      down_c = Map.get(grid, {x, y + 1}, ?#)
-      left_c = Map.get(grid, {x - 1, y}, ?#)
-      right_c = Map.get(grid, {x + 1, y}, ?#)
-
-      up_req = up_c in [?|, ?7, ?F]
-      down_req = down_c in [?|, ?L, ?J]
-      left_req = left_c in [?-, ?F, ?L]
-      right_req = right_c in [?-, ?7, ?J]
-
-      up = up_req or up_c == ?.
-      down = down_req or down_c == ?.
-      left = left_req or left_c == ?.
-      right = right_req or right_c == ?.
-      if rem(depth, 63) == 0, do: IO.inspect(depth)
+      # if rem(depth, 63) == 0, do: IO.inspect(depth)
 
       Enum.find_value([?|, ?-, ?F, ?7, ?L, ?J], fn trace ->
-        if valid?(trace, up, down, left, right, up_req, down_req, left_req, right_req) do
+        if valid?(trace, grid, next) do
           candidate = Map.put(grid, {x, y}, trace)
 
-          neighbors = connected_neighbours(candidate, {x, y}, true)
+          open_neighbors = open_neighbors(candidate, {x, y})
+          # Verify we're not closing off an area without enough connections 
+          if Enum.all?(open_neighbors, fn p -> is_resolvable?(candidate, p) end) do
+            neighbors = connected_neighbors(candidate, {x, y}, true, true)
 
-          # IO.inspect({neighbors, [trace], Enum.map(neighbors, fn p -> Map.get(candidate, p) end), {[up_c], [down_c], [left_c], [right_c]}})
+            # IO.inspect({neighbors, [trace], Enum.map(neighbors, fn p -> Map.get(candidate, p) end), {[up_c], [down_c], [left_c], [right_c]}})
 
-          case neighbors do
-            [] ->
-              continue = unknown_count != depth + 1
+            case neighbors do
+              [] ->
+                continue = unknown_count != depth + 1
 
-              if continue do
-                next = follow(candidate, {x, y}, nil, {x, y}, true)
-                if next == {x, y},
-                  do: nil,
-                  else: finish(candidate, depth + 1, unknown_count, next)
-              else
-                candidate
-              end
+                if continue do
+                  next = follow(candidate, {x, y}, nil, {x, y}, true)
 
-            [option] ->
-              finish(candidate, depth + 1, unknown_count, option)
+                  # Loop detection
+                  if next == {x, y},
+                    do: nil,
+                    else: finish(candidate, depth + 1, unknown_count, nil)
+                else
+                  candidate
+                end
 
-            _ ->
-              raise "shit"
+              [option] ->
+                finish(candidate, depth + 1, unknown_count, option)
+
+              _ ->
+                raise "shit"
+            end
+          else
+            nil
           end
         else
           nil
@@ -105,7 +99,22 @@ defmodule Aoc2026.Day09 do
     end
   end
 
-  defp valid?(c, up, down, left, right, up_req, down_req, left_req, right_req) do
+  defp valid?(c, grid, {x, y}) do
+    up_c = Map.get(grid, {x, y - 1}, ?#)
+    down_c = Map.get(grid, {x, y + 1}, ?#)
+    left_c = Map.get(grid, {x - 1, y}, ?#)
+    right_c = Map.get(grid, {x + 1, y}, ?#)
+
+    up_req = up_c in [?|, ?7, ?F]
+    down_req = down_c in [?|, ?L, ?J]
+    left_req = left_c in [?-, ?F, ?L]
+    right_req = right_c in [?-, ?7, ?J]
+
+    up = up_req or up_c == ?.
+    down = down_req or down_c == ?.
+    left = left_req or left_c == ?.
+    right = right_req or right_c == ?.
+
     case c do
       ?| -> up and down and not left_req and not right_req
       ?J -> left and up and not right_req and not down_req
@@ -116,21 +125,78 @@ defmodule Aoc2026.Day09 do
     end
   end
 
+  def is_resolvable?(grid, start) do
+    connection_count = flood_fill(grid, [start], MapSet.new(), 0)
+    connection_count >= 2 and rem(connection_count, 2) == 0
+  end
+
+  defp flood_fill(_grid, [], _visited, count), do: count
+
+  defp flood_fill(grid, [point | rest], visited, count) do
+    if MapSet.member?(visited, point) do
+      flood_fill(grid, rest, visited, count)
+    else
+      visited = MapSet.put(visited, point)
+
+      {x, y} = point
+
+      neighbors = [
+        {x + 1, y},
+        {x - 1, y},
+        {x, y + 1},
+        {x, y - 1}
+      ]
+
+      open_neighbors =
+        Enum.filter(neighbors, fn neighbor ->
+          Map.get(grid, neighbor) == ?.
+        end)
+
+      filled_neighbors =
+        Enum.filter(neighbors, fn neighbor ->
+          Map.get(grid, neighbor) not in [?., ?#]
+        end)
+
+      count =
+        count +
+          Enum.count(filled_neighbors, fn n ->
+            point in connected_neighbors(grid, n, true, true)
+          end)
+
+      flood_fill(grid, open_neighbors ++ rest, visited, count)
+    end
+  end
+
+  defp open_neighbors(grid, {x, y}) do
+    neighbors = [
+      {x + 1, y},
+      {x - 1, y},
+      {x, y + 1},
+      {x, y - 1}
+    ]
+
+    Enum.filter(neighbors, fn neighbor ->
+      Map.get(grid, neighbor) == ?.
+    end)
+  end
+
   defp follow(grid, start, previous, current, just_started) do
     if not just_started and current == start do
       current
     else
       next =
-        connected_neighbours(grid, current)
+        connected_neighbors(grid, current, true)
         |> Enum.reject(&(&1 == previous))
-
+        |> Enum.sort()
 
       case next do
-        [] -> raise "followed too close to the sun"
+        [] ->
+          raise "followed too close to the sun"
+
         next ->
           pos = Enum.find(next, fn pos -> Map.get(grid, pos) == ?. end)
           pos = if pos == nil, do: hd(next), else: pos
-          
+
           if Map.get(grid, pos) == ?.,
             do: pos,
             else: follow(grid, start, current, pos, false)
@@ -138,8 +204,14 @@ defmodule Aoc2026.Day09 do
     end
   end
 
-  defp connected_neighbours(grid, {x, y}, find_unknown \\ false) do
-    c = Map.get(grid, {x, y})
+  defp connected_neighbors(
+         grid,
+         {x, y},
+         find_unknown,
+         only_unknown \\ false,
+         override_value \\ nil
+       ) do
+    c = if override_value != nil, do: override_value, else: Map.get(grid, {x, y})
 
     connections =
       case c do
@@ -153,9 +225,13 @@ defmodule Aoc2026.Day09 do
       end
 
     Enum.filter(connections, fn pos ->
-      if find_unknown,
-        do: Map.get(grid, pos) == ?.,
-        else: Map.get(grid, pos) in [?|, ?-, ?F, ?7, ?L, ?J, ?.]
+      if find_unknown do
+        if only_unknown,
+          do: Map.get(grid, pos) == ?.,
+          else: Map.get(grid, pos) in [?|, ?-, ?F, ?7, ?L, ?J, ?.]
+      else
+        Map.get(grid, pos) in [?|, ?-, ?F, ?7, ?L, ?J]
+      end
     end)
   end
 
@@ -250,17 +326,17 @@ defmodule Aoc2026.Day09 do
     end)
   end
 
-  defp draw(grid) do
-    max_x = Enum.max_by(Map.keys(grid), &Pair.first/1) |> Pair.first()
-    max_y = Enum.max_by(Map.keys(grid), &Pair.second/1) |> Pair.second()
-    IO.inspect("")
+  # defp draw(grid) do
+  #   max_x = Enum.max_by(Map.keys(grid), &Pair.first/1) |> Pair.first()
+  #   max_y = Enum.max_by(Map.keys(grid), &Pair.second/1) |> Pair.second()
+  #   IO.inspect("")
 
-    for y <- 0..max_y do
-      IO.inspect(
-        for x <- 0..max_x do
-          Map.get(grid, {x, y})
-        end
-      )
-    end
-  end
+  #   for y <- 0..max_y do
+  #     IO.inspect(
+  #       for x <- 0..max_x do
+  #         Map.get(grid, {x, y})
+  #       end
+  #     )
+  #   end
+  # end
 end
